@@ -35,6 +35,12 @@ rules:
     resources: ["configmaps"]
     verbs: ["get", "list"]
   {{- end }}
+  {{- if and .Values.argusMcp.rbac.iocControl (not .Values.argusMcp.rbac.leftoverCleanup) }}
+  # restart_ioc stop/start (always confirmed in two steps for LibreChat): scale an IOC to 0 and back.
+  - apiGroups: ["apps"]
+    resources: ["statefulsets/scale", "deployments/scale"]
+    verbs: ["get", "patch", "update"]
+  {{- end }}
   {{- if .Values.argusMcp.rbac.leftoverCleanup }}
   # remove_leftover_ioc (always confirmed; refuses managed IOCs): scale a
   # leftover to 0, or delete it.
@@ -95,6 +101,12 @@ rules:
   - apiGroups: [""]
     resources: ["configmaps"]
     verbs: ["get", "list"]
+  {{- end }}
+  {{- if and .Values.argusMcp.rbac.iocControl (not .Values.argusMcp.rbac.leftoverCleanup) }}
+  # restart_ioc stop/start (always confirmed in two steps for LibreChat): scale an IOC to 0 and back.
+  - apiGroups: ["apps"]
+    resources: ["statefulsets/scale", "deployments/scale"]
+    verbs: ["get", "patch", "update"]
   {{- end }}
   {{- if .Values.argusMcp.rbac.leftoverCleanup }}
   # remove_leftover_ioc (always confirmed; refuses managed IOCs): scale a
@@ -161,6 +173,41 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: {{ include "argus.mcp.fullname" . }}-{{ include "argus.mcp.watchedNamespace" . }}-argocd-apps
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "argus.mcp.fullname" . }}
+    namespace: {{ include "argus.mcp.namespace" . }}
+{{- end }}
+{{- if .Values.argusMcp.rbac.iocControl }}
+{{/*
+restart_ioc action start: sync the IOC's ArgoCD Application by setting its `operation`. Kubernetes
+RBAC cannot narrow this to one beamline's Applications by name, so the server only ever patches
+the Application that manages an IOC workload of its own namespace and deploys into that namespace.
+*/}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "argus.mcp.fullname" . }}-{{ include "argus.mcp.watchedNamespace" . }}-argocd-sync
+  namespace: {{ .Values.argusMcp.rbac.argocdNamespace }}
+  labels:
+    {{- include "argus.mcp.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "argus.mcp.fullname" . }}-{{ include "argus.mcp.watchedNamespace" . }}-argocd-sync
+  namespace: {{ .Values.argusMcp.rbac.argocdNamespace }}
+  labels:
+    {{- include "argus.mcp.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "argus.mcp.fullname" . }}-{{ include "argus.mcp.watchedNamespace" . }}-argocd-sync
 subjects:
   - kind: ServiceAccount
     name: {{ include "argus.mcp.fullname" . }}

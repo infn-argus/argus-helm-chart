@@ -442,6 +442,10 @@ argusMcp:
     # StatefulSet/Deployment of the namespace - Kubernetes can't scope it to
     # leftovers - so off by default.
     leftoverCleanup: false
+    # restart_ioc stop/start: scale an IOC's workload to 0 and back, and sync its ArgoCD
+    # Application (applications patch in argocdNamespace). Writes, confirmed in two steps -
+    # off by default.
+    iocControl: false
 
   logging:
     level: "INFO"
