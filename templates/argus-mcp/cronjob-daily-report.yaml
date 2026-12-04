@@ -60,4 +60,12 @@ spec:
                       key: password
               resources:
                 {{- toYaml $r.resources | nindent 16 }}
+              {{- with $r.volumeMounts }}
+              volumeMounts:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+          {{- with $r.volumes }}
+          volumes:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
 {{- end }}
