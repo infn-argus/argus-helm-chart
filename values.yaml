@@ -408,6 +408,15 @@ argusMcp:
     args: ["daily", "--post"]
     activeDeadlineSeconds: 3600
     resources: {}
+    # Extra volumes for the report job, e.g. the beamline's measurement data share that
+    # argus-report.yaml's measurements.root points at (mount it read-only):
+    #   volumes:
+    #     - name: data
+    #       nfs: {server: 192.168.197.157, path: /sparcstorage/space2/SparcData, readOnly: true}
+    #   volumeMounts:
+    #     - {name: data, mountPath: /nfs/data, readOnly: true}
+    volumes: []
+    volumeMounts: []
 
   rbac:
     create: true
