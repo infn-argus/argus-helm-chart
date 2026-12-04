@@ -168,6 +168,13 @@ modelSpecs:
   #    preset:
   #      endpoint: "OpenAI"
   #      model: "gpt-4o"
+  #  - name: "beamline"
+  #    label: "Beamline assistant"
+  #    softDefault: true        # new chats open on the tile the person used last, else this one
+  #    mcpServers: ["beamline"] # MCP servers (mcpServers keys) switched on by picking this tile
+  #    preset:
+  #      endpoint: "OpenAI"
+  #      model: "gpt-4o"
   # IMPORTANT: LibreChat's own default behavior is that ANY non-empty list
   # above hides the normal endpoint/model picker entirely (modelSelect,
   # presets, parameters) - users get ONLY the specs listed above unless every
