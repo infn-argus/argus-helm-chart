@@ -83,15 +83,10 @@ data:
       {{- end }}
       list:
         {{- range .Values.modelSpecs.list }}
+        {{- /* Every field of the tile is passed on as written (label, default, softDefault, mcpServers,
+               description, iconURL...): LibreChat validates them, so a new one needs no change here. */}}
         - name: {{ .name | quote }}
-          {{- if .label }}
-          label: {{ .label | quote }}
-          {{- end }}
-          {{- if hasKey . "default" }}
-          default: {{ .default }}
-          {{- end }}
-          preset:
-            {{- toYaml .preset | nindent 12 }}
+          {{- toYaml (omit . "name") | nindent 10 }}
         {{- end }}
     {{- end }}
 
